@@ -577,13 +577,14 @@ def test_internships_endpoint_is_public_and_only_internships(client, monkeypatch
 
 def _live_internship(**overrides) -> dict:
     """One card as `_workke_item` builds it, standing in for the live half."""
+    closes = date.today() + timedelta(days=30)
     return {
         "kind": "Internship",
         "title": "Backend Intern (Go) — M-KOPA",
         "org": "M-KOPA",
-        "when": "Closes 30 Nov 2026",
+        "when": f"Closes {closes.strftime('%d %b %Y')}",
         "opens": None,
-        "closes": "2026-11-30",
+        "closes": closes.isoformat(),
         "steps": ["Open the work.ke listing from this card"],
         "city": "Nairobi",
         "tags": ["Internship", "Kenya", "From work.ke", "Go"],
