@@ -127,7 +127,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="ApplyCanary",
         description="Self-hosted job discovery, ATS resume tailoring and application tracking.",
-        version="0.3.0",
+        version="0.4.0",
         lifespan=lifespan,
     )
     # Compress the SPA bundle and the JSON API on the way out. A CDN or proxy
