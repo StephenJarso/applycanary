@@ -67,8 +67,6 @@ CockroachDB.
 | **Amazon Polly** | Neural TTS — the spoken interviewer (female voice, `POLLY_VOICE_ID=Joanna`) |
 | **Amazon Transcribe** | Streaming STT (16 kHz PCM) — hears the candidate's spoken answers |
 | **Amazon S3** | Interview audio recordings (private, versioned) |
-| **Amazon ECS / Fargate** | The containerized agent (web + scheduler in one task) behind an ALB, with least-privilege IAM and secrets in SSM (`deploy/aws/` Terraform) |
-| **CloudWatch** | Logs, metrics, ALB access logs |
 
 Every AWS capability degrades gracefully: with no credentials the app still
 runs the full loop on Gemini/OpenRouter/local Ollama, browser speech, local
@@ -93,7 +91,7 @@ agent's memory layer on every loop.
    :q::vector)` — backed by the distributed `vec_cosine_ops` index. AWS
    produces the numbers; CockroachDB indexes, scales, and answers.
 3. **The scheduler keeps the index alive.** `backfill_embeddings()` runs from
-   the ECS scheduler, so jobs arriving from the ten connectors are embedded and
+   the in-process scheduler, so jobs arriving from the ten connectors are embedded and
    indexed automatically — no separate vector store to sync, no consistency
    gap between a row and its vector.
 
@@ -118,13 +116,12 @@ through AWS *and* CockroachDB:
    to CockroachDB, and the next session **semantically recalls** it ("you
    rushed the last behavioural answer"). Memory as a product, not a prompt.
 
-### The agent runs on AWS, operates CockroachDB safely
+### The agent runs on Render, operates CockroachDB safely
 
-- **ECS/Fargate** hosts the FastAPI agent + scheduler behind an ALB; the ALB
-  health check hits `/health`, which reports scheduler state — a hung agent
-  fails the load-balancer check. Secrets live in SSM; IAM is least-privilege.
-- **S3** stores private, versioned interview audio; **CloudWatch** collects
-  logs, metrics, and ALB access.
+- **Render** hosts the FastAPI agent + scheduler as a Docker web service
+  (`render.yaml`); health checks hit `/health`, which reports scheduler state —
+  a hung agent fails the check. Secrets live in Render environment variables.
+- **S3** stores private, versioned interview audio.
 - The **MCP Server** (read-only, audited) inspects the cluster before
   `sync_schema` runs, verifies the vector index with `SHOW INDEX`, and confirms
   the planner uses it with `EXPLAIN (VECTOR)`.
@@ -177,7 +174,7 @@ completeness):**
 - **Job data sources:** Adzuna API and the public job boards of Greenhouse,
   Lever, Ashby, SmartRecruiters, Workable, and RemoteOK — third-party data,
   not code.
-- **AWS SDK and services** (Bedrock, Polly, Transcribe, S3, ECS) — standard
+- **AWS SDK and services** (Bedrock, Polly, Transcribe, S3) — standard
   cloud tooling.
 - **AI coding assistants** — see the dedicated section below.
 

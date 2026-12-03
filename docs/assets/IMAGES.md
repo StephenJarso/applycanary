@@ -6,7 +6,7 @@ All images are 2× resolution (crisp on retina displays and in Devpost galleries
 | File | Size | What it is | Where to use it |
 |---|---|---|---|
 | `cover.png` | 3200×1800 | Branded hero banner — tagline "Your job search, remembered.", feature cards (Discover / Decide / Interview), CockroachDB + AWS + truthfulness badges | **Devpost cover photo**, repo social preview, demo video thumbnail |
-| `architecture.png` | 3200×2080 | Architecture diagram — React dashboard → FastAPI agent on ECS Fargate → AWS services (Bedrock, Polly, Transcribe, S3, CloudWatch) and the CockroachDB Serverless memory layer (VECTOR(1024) + `vec_cosine_ops` index, MCP read-only access, ccloud CLI) | Devpost gallery, README, slide decks |
+| `architecture.png` | 3200×2080 | Architecture diagram — React dashboard → FastAPI agent on Render → AWS services (Bedrock, Polly, Transcribe, S3) and the CockroachDB Serverless memory layer (VECTOR(1024) + `vec_cosine_ops` index, MCP read-only access, ccloud CLI) | Devpost gallery, README, slide decks |
 | `architecture.pdf` | 1600×1040 pt | Same diagram, vector-crisp PDF (dark theme baked in, no margins) — the exact file to attach to the submission form | **Submission attachment**, printed handouts |
 | `architecture-a4.pdf` | A4 landscape (842×596 pt) | The same diagram scaled to standard A4-landscape paper with a matching letterbox | Submission forms that enforce A4 paper size |
 | `dashboard-jobs.png` | 2880×1800 | Real screenshot of the Jobs dashboard — scored job feed with filters, match percentages, alert threshold banner | Gallery image #1 |

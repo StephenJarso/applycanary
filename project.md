@@ -69,8 +69,8 @@ task), and a CockroachDB Serverless cluster as the single memory layer.
 
 **AWS runs it:** Amazon Bedrock (Claude inference + Titan embeddings), Amazon
 Polly (the spoken interviewer — neural female voice), Amazon Transcribe
-(streaming STT for spoken answers), Amazon S3 (private, versioned interview
-audio), and Amazon ECS/Fargate behind an ALB with CloudWatch observability.
+(streaming STT for spoken answers), and Amazon S3 (private, versioned interview
+audio), with the containerized agent deployed on Render.
 Every AWS feature degrades gracefully: with no credentials the app still runs
 on Gemini/OpenRouter/Groq/local Ollama, browser speech, local embeddings, and
 local disk.

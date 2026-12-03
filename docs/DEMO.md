@@ -60,13 +60,13 @@ Show the trend bars + memory entries.
 - Terminal: `./scripts/ccloud/status.sh` → row counts for
   `job_embedding`, `agent_memory`, `interview_session` + the vector index.
 - Terminal or console: MCP server connected → one read-only query.
-- `deploy/aws/` screenshot / `terraform apply` + ALB URL.
+- Render dashboard / `render.yaml` + live URL.
 
 > "CockroachDB is the memory layer — transactions, embeddings, and agent
-> recall in one database. AWS runs it: Bedrock for the models and embeddings,
-> Polly and Transcribe for the voice, S3 for the recordings, Fargate for the
-> agent, and ccloud + the MCP server keep the cluster safe, backed up, and
-> audited."
+> recall in one database. AWS powers the intelligence: Bedrock for the models
+> and embeddings, Polly and Transcribe for the voice, S3 for the recordings,
+> Render runs the containerized agent, and ccloud + the MCP server keep the
+> cluster safe, backed up, and audited."
 
 ## 2:40–2:55 — Close
 

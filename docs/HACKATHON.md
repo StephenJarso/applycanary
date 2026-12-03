@@ -1,6 +1,6 @@
 # ApplyCanary — Hackathon Submission
 
-**Agentic job search with a CockroachDB memory layer, deployed on AWS.**
+**Agentic job search with a CockroachDB memory layer, deployed on Render.**
 
 One-paragraph pitch: ApplyCanary is an agent that runs your job search end to
 end — it finds postings on ten job boards, scores them against your real
@@ -61,8 +61,6 @@ with every run.
 | **Amazon Polly** | Neural TTS — the spoken interviewer |
 | **Amazon Transcribe** | Streaming STT — hears the candidate's answers (16 kHz PCM streaming) |
 | **Amazon S3** | Interview audio recordings (versioned, private) |
-| **Amazon ECS / Fargate** | Containerized agent (web + scheduler in one task) behind an ALB, with IAM least-privilege and SSM-stored secrets |
-| **CloudWatch** | Logs/metrics, ALB access logs |
 
 ## Architecture
 
@@ -71,7 +69,7 @@ flowchart LR
     subgraph Browser
         UI[React dashboard]
     end
-    subgraph AWS[Amazon ECS Fargate]
+    subgraph Render[Render Web Service]
         API[FastAPI agent]
         SCH[Scheduler]
     end
@@ -118,9 +116,9 @@ personally useful — it learns *your* gaps, not generic advice.
 ### Production Readiness
 - Security: per-user scoping enforced in every handler; scrypt password
   hashing; signed session tokens with version invalidation; invite-gated
-  registration; secrets in SSM (never git/image); private S3; least-privilege
-  IAM; read-only audited MCP access.
-- Observability: `/health` reports scheduler state; CloudWatch logs; ccloud
+  registration; secrets in Render environment variables (never git/image);
+  private S3; read-only audited MCP access.
+- Observability: `/health` reports scheduler state; Render logs; ccloud
   audit log; source-health dashboard.
 - Resilience: truthcheck gate prevents unverified CVs from being sent;
   auto-submit is off by default and capped per user; scheduler jobs are
@@ -139,7 +137,7 @@ surprising uses.
 - ✅ Public, open source: MIT license (`LICENSE`) — set in the repo About.
 - ✅ Source, README, dependencies (`requirements.txt`, `package.json`), setup
   and run instructions.
-- ✅ Functional demo app URL (deployed on AWS — see `deploy/aws/`).
+- ✅ Functional demo app URL (deployed on Render — see `render.yaml` and `docs/DEPLOY_RENDER.md`).
 - ✅ Demo video < 3 min (see `docs/DEMO.md` for the script).
 - ✅ Tools used identified above with concrete "what the agent did".
 - ✅ Architectural diagram (above).
