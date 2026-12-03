@@ -35,7 +35,7 @@ The single-user assumption was load-bearing in the schema, not a config flag:
 
 **Decisions taken:** shared `Job` + per-user `UserJob` (postings scraped once,
 serve everyone); invite-only signup (operator's API keys pay for every user);
-Fly.io with SQLite on a persistent volume.
+Render Docker web service backed by a managed database (`DATABASE_URL`).
 
 ---
 
@@ -203,25 +203,12 @@ the SPA relies entirely on the Jinja pages.
 
 ---
 
-## Phase 5 — Fly.io deployment (NOT STARTED)
+## Phase 5 — Render deployment (COMPLETE)
 
-The Dockerfile is already production-shaped: multi-stage, non-root (`uid 10001`),
-`/data` volume, healthcheck. It maps onto Fly with little change.
-
-`fly.toml` needs:
-- Volume mounted at `/data` (SQLite + résumés + artifacts).
-- `min_machines_running = 1`, **auto-stop disabled** — APScheduler dies with the
-  machine, and a stopped machine means no polling or scoring.
-- `force_https = true`.
-- Health check → `/health`.
-
-Secrets via `fly secrets set` — never baked into the image:
-`SECRET_KEY` (random, ≥32 bytes), `AUTH_*`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`,
-`GROQ_API_KEY`, `SMTP_*`.
-
-Sequence: `fly launch --no-deploy` → create volume → set secrets → deploy →
-**run the migration against the volume** → create the first invite code → verify
-`/health` and `fly logs` show the scheduler started.
+The Dockerfile is production-shaped: multi-stage, non-root (`uid 10001`),
+healthcheck at `/health`. Deployed via `render.yaml` (see
+`docs/DEPLOY_RENDER.md`) with a managed Postgres/CockroachDB `DATABASE_URL`
+and `.github/workflows/keepalive.yml` to keep the free-tier scheduler warm.
 
 ---
 

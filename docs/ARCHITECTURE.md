@@ -2,9 +2,9 @@
 
 > **Note:** this document describes the core application pipeline. For the
 > current architecture — CockroachDB as the memory layer (vector indexing,
-> interview sessions, agent memory) and the AWS deployment — see the
-> [README](../README.md#architecture) and
-> [deploy/aws/README.md](../deploy/aws/README.md).
+> interview sessions, agent memory) and the Render deployment — see the
+> [README](../README.md#architecture), [`render.yaml`](../render.yaml), and
+> [docs/DEPLOY_RENDER.md](DEPLOY_RENDER.md).
 
 ## What this system does
 

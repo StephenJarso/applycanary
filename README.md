@@ -8,7 +8,7 @@ CockroachDB.
 Built for the CockroachDB × AWS hackathon: CockroachDB is the agent's
 persistent memory layer (transactions, **distributed vector indexing**, and
 long-term recall), and AWS powers the models and the voice (Bedrock, Polly,
-Transcribe, S3, ECS).
+Transcribe, S3), deployed on Render.
 
 > **Hackathon submission details:** [docs/HACKATHON.md](docs/HACKATHON.md) ·
 > submission-form notes: [docs/SUBMISSION.md](docs/SUBMISSION.md) ·
@@ -94,7 +94,7 @@ flowchart LR
     subgraph Browser
         UI[React dashboard]
     end
-    subgraph AWS[Amazon ECS Fargate]
+    subgraph Render[Render Web Service]
         API[FastAPI agent]
         SCH[Scheduler]
     end
@@ -143,8 +143,6 @@ The cluster is operated agent-first:
 | **Amazon Polly** | Neural TTS — the spoken interviewer |
 | **Amazon Transcribe** | Streaming STT — hears spoken answers |
 | **Amazon S3** | Versioned, private interview audio |
-| **Amazon ECS / Fargate** | The agent itself, behind an ALB (see `deploy/aws/`) |
-| **CloudWatch** | Logs, metrics, ALB access |
 
 Every AWS feature degrades gracefully: no credentials, and the app still runs
 on Gemini/OpenRouter/Groq/Ollama, browser speech, local embedding, and local
@@ -199,7 +197,7 @@ its own.
 Chrome/Edge out of the box; with `AWS_*` set you get Polly's neural voice and
 Transcribe-grade accuracy.
 
-## Production: CockroachDB + AWS
+## Production: CockroachDB + Render
 
 1. **Provision the cluster** — the memory layer:
    ```bash
@@ -215,9 +213,9 @@ Transcribe-grade accuracy.
    On boot, `init_db()` creates the schema — including the `VECTOR(1024)`
    columns and the `vec_cosine_ops` indexes — and `sync_schema()` reconciles
    missing columns idempotently.
-3. **Deploy on AWS** (ECS Fargate + ALB + S3 + IAM for Bedrock/Polly/Transcribe):
-   see [deploy/aws/README.md](deploy/aws/README.md). Secrets go in SSM, never
-   in git or the image.
+3. **Deploy on Render** (Docker web service via `render.yaml`):
+   see [docs/DEPLOY_RENDER.md](docs/DEPLOY_RENDER.md). Secrets go in Render
+   environment variables, never in git or the image.
 4. **Connect your agent to the cluster** (read-only, audited): see
    [mcp/README.md](mcp/README.md).
 
@@ -254,8 +252,8 @@ list. The ones that matter most:
   tokens invalidated on password change; invite-gated registration.
 - No auto-submission unless you turn it on, and the truthcheck gate blocks
   unverifiable CVs in both modes.
-- Secrets in SSM, never in git or the image; private, versioned S3;
-  least-privilege IAM; read-only audited MCP access.
+- Secrets in Render environment variables, never in git or the image; private,
+  versioned S3; read-only audited MCP access.
 - `/health` reports scheduler state so a hung agent fails the load-balancer
   check. Backups are enabled at provision time and on-demand scripted.
 
@@ -288,7 +286,7 @@ frontend/
   src/pages/       Jobs, JobDetail, InterviewStudio, Memory, …
 mcp/               CockroachDB Cloud Managed MCP server config + docs
 scripts/ccloud/    ccloud CLI: provision, status, backup, audit
-deploy/aws/        Terraform: ECS Fargate + ALB + S3 + IAM
-docs/              HACKATHON.md, DEMO.md, plus ops guides
+render.yaml        Render Blueprint (Docker web service + health check)
+docs/              DEPLOY_RENDER.md, HACKATHON.md, DEMO.md, plus ops guides
 AGENTS.md          CockroachDB Agent Skills wiring
 ```
